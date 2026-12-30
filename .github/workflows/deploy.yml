@@ -32,7 +32,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm install --legacy-peer-deps
+       run: npm install --legacy-peer-deps
 
       - name: Build React website
         working-directory: frontend
