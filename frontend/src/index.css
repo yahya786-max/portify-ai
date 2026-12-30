@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 222 47% 11%;
+        --card: 0 0% 100%;
+        --card-foreground: 222 47% 11%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 222 47% 11%;
+        --primary: 243 75% 59%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 220 20% 97%;
+        --secondary-foreground: 222 47% 11%;
+        --muted: 220 14% 96%;
+        --muted-foreground: 215 16% 47%;
+        --accent: 240 100% 98%;
+        --accent-foreground: 243 75% 59%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 214 32% 91%;
+        --input: 214 32% 91%;
+        --ring: 243 75% 59%;
+        --radius: 0.625rem;
+    }
+    * { @apply border-border; }
+    body { @apply bg-background text-foreground; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    ::selection { background: #c7d2fe; color: #1e1b4b; }
+}
+
+@layer components {
+    .container-x { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 hover:shadow-lg hover:shadow-indigo-500/20 active:scale-[0.98] transition-[background-color,box-shadow,transform] duration-150 disabled:opacity-50 disabled:pointer-events-none; }
+    .btn-secondary { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 hover:text-indigo-600 active:scale-[0.98] transition-[background-color,color,transform] duration-150 disabled:opacity-50; }
+    .card-dash { @apply rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] transition-[box-shadow,border-color] duration-200 hover:shadow-[0_8px_24px_rgba(79,70,229,0.08)] hover:border-indigo-200; }
+    .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600; }
+    .badge-soft { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60; }
+    .field-label { @apply block text-sm font-medium text-slate-700 mb-1.5; }
+    .grid-bg { background-image: linear-gradient(rgba(79,70,229,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,0.06) 1px, transparent 1px); background-size: 44px 44px; }
+}
+
+/* Portfolio theme palette helpers */
+.pf-bg { background: var(--pf-bg); }
+.pf-surface { background: var(--pf-surface); }
+.pf-fg { color: var(--pf-fg); }
+.pf-muted { color: var(--pf-muted); }
+.pf-accent { color: var(--pf-accent); }
+.pf-accent-bg { background: var(--pf-accent); color: var(--pf-on-accent); }
+.pf-border { border-color: var(--pf-border); }
+.pf-accent-border { border-color: var(--pf-accent); }
+.font-mono-pf { font-family: 'JetBrains Mono', monospace; }
+.font-serif-pf { font-family: 'Cormorant Garamond', serif; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float-y { animation: float-y 5s ease-in-out infinite; }

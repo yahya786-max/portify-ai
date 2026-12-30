@@ -1,0 +1,50 @@
+{
+  "summary": "Full backend + frontend E2E of Portify AI. Backend: 35 pytest cases (public, RBAC/security, portfolios CRUD+isolation, username rules, publish/unpublish, AI generation + counter + 402 limit, object-storage uploads, UPI payments submit/validation/duplicate UTR, proof-file access control, admin approve/reject/refund, suspend, plan/template/settings edits, role guards, env isolation) -> 34 pass, 1 fail (refund drops previous paid plan). Frontend (Playwright, Clerk ticket sign-in): all public pages, mobile nav, signed-out redirect, overview stats, 5-step wizard with premium lock toast, real AI generation -> editor, autosave, live preview, theme/template switch (content preserved), section toggle/reorder, device toggle, photo upload (persists after reload), publish tab (reserved/taken/available), public /p/:username with SEO title, unpublish -> 'Portfolio not found', checkout premium (QR, ₹149, instructions, UTR+screenshot -> Pending message), payment history, duplicate UTR toast, admin overview, payments review dialog (approve disabled until checkbox, approve -> Premium badge + notification, reject requires note, refund), admin settings (QR upload, instructions, domain, plan price -> /pricing, restored), template premium toggle, user suspend toggle (403 then restored), member blocked from /admin, mobile dashboard menu + editor edit/preview tabs, portfolio-limit screen. All passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/admin/payments/{id}/refund (+ approve)", "issue": "approve_payment marks ALL active subscriptions 'replaced'; refund only cancels the refunded payment's sub. A user who bought lifetime Pro (₹499) and later Premium, then gets Premium refunded, falls to FREE and loses paid Pro. Reproduced: test_refund_restores_previous_plan. Fix: on refund/expiry re-activate the most recent 'replaced' sub that is still valid (or don't replace a lifetime Pro sub, just let entitlement pick the best active plan)."},
+      {"endpoint": "Premium expiry/refund downgrade", "issue": "After downgrade to Free, portfolios using premium templates cause PUT /api/portfolios/{id} to 402 on every autosave (validate_design), so user can't edit content until switching template; published premium portfolios stay live. Consider allowing content edits and only blocking template/publish."},
+      {"endpoint": "POST /api/portfolios/{id}/generate", "issue": "ai_locks check is find_one+insert (no unique index) and ai limit check isn't atomic -> parallel requests can bypass the 1-in-flight lock and the monthly limit."},
+      {"endpoint": "PUT /api/admin/plans/{id}", "issue": "Body is raw dict (no Pydantic); booleans pass the numeric check (True is int), name/is_active types unvalidated."},
+      {"endpoint": "PATCH /api/admin/support/{sid}", "issue": "Returns ok:true for nonexistent id (no 404) and no audit log."},
+      {"endpoint": "/api/admin/overview, /admin/portfolios, /admin/payments, /admin/subscriptions", "issue": "Not filtered by env (users are), so counts/lists mix preview and live data in a shared DB."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Checkout pay-date", "issue": "Default and max date use new Date().toISOString() (UTC). For Indian users 00:00-05:30 IST, 'today' is disallowed and default shows yesterday. Use local date.", "selector": "[data-testid='pay-date']", "priority": "LOW"},
+      {"component": "My Portfolios / Overview cards", "issue": "Portfolio card thumbnails render the template with 'Ananya Rao (Sample)' SAMPLE DATA instead of the user's own content - confusing for users with real portfolios.", "selector": "[data-testid^='portfolio-card-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard/Admin/Editor at 1920px", "issues": ["Main content capped (~1230px / editor ~1530px) and left-aligned, leaving a large empty right gutter; center the container or let editor go full-width", "Tablet device preview width equals desktop at 1920 (pane narrower than tablet width) so the toggle has no visible effect"]},
+      {"screen": "Publish tab", "issues": ["Username input shows '.portifyai.in' suffix even when no platform domain is configured / not live - misleading"]},
+      {"screen": "Checkout & Admin users", "issues": ["Payment date uses native browser date picker instead of shadcn Calendar; role select is native <select> instead of shadcn Select"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_portify_api.py", "/app/backend/tests/conftest.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix refund/approve subscription logic so refunding a newer plan restores a still-valid earlier paid plan (lifetime Pro) instead of dropping to Free",
+    "Make AI in-flight lock atomic (unique index on ai_locks.user_id + catch DuplicateKeyError)",
+    "Allow content autosave for downgraded users on premium-template portfolios (block only template choice/publish)",
+    "Use local (IST) date for checkout default/max payment date",
+    "Show user's own content (or neutral preview) in portfolio card thumbnails",
+    "Hide/adjust '.portifyai.in' suffix when domain not configured; minor layout widening on large screens"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1120 lines - split into routers (portfolios, payments, admin, ai, files)",
+    "approve_payment: update_many(status active -> replaced) before inserting new sub; Pro lifetime overwritten by Premium monthly - when Premium expires user drops to Free (same root cause as refund bug)",
+    "admin_plan accepts raw dict - use Pydantic model",
+    "unpublish keeps username reserved (fine) but there's no way to release it except deleting portfolio",
+    "get_file for private files does auth inside handler - OK; public avatar/project files are world-readable by id (acceptable for portfolios)"
+  ],
+  "updated_files": ["/app/backend/tests/conftest.py", "/app/backend/tests/test_portify_api.py", "/app/backend/tests/make_ticket.py", "/app/backend/tests/prep_admin_ui.py", "/app/backend/tests/cleanup_testfree.py", "/app/memory/test_credentials.md"],
+  "success_rate": {"backend": "97% (34/35)", "frontend": "100% of tested flows"},
+  "test_credentials": "admin+clerk_test / member+clerk_test unchanged (member still Pro, rahultest published). Added testfree+clerk_test@example.com (member, free plan) for free-plan tests.",
+  "seed_data_creation": "TEST user testfree+clerk_test (Clerk + users doc) kept. All its portfolios/payments/subscriptions/notifications/ai_usage and the 3 TEST support requests were deleted. Admin QR was re-uploaded with another blank white 300x300 test PNG (same as before, new file id). Plan price/template premium toggles were changed and restored. Audit log entries from tests remain.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `cd /app/backend/tests && pytest -n 0 test_portify_api.py` (serial; uses testfree user, resets its own state). UI login: `python /app/backend/tests/make_ticket.py <admin|member|testfree>` then in browser script read /tmp/clerk_ticket_<name> and call Clerk.client.signIn.create({strategy:'ticket'}) - browser sessions are NOT persisted between calls, so make a new ticket every call. Browser script env has no pymongo; write tokens to /tmp files beforehand. Cleanup with cleanup_testfree.py.",
+  "rca of the issue": "Refund bug: approve_payment() sets every active subscription of the user to 'replaced' and inserts the new one; refund_payment() only cancels subscriptions with payment_id == refunded id; entitlement() only considers status 'active', so the earlier 'replaced' lifetime Pro sub is never revived. Repro: user approved Pro, then approved Premium, admin refunds Premium -> /api/me plan = free. Mitigation: on refund (and on monthly expiry) reactivate latest 'replaced' sub whose expires_at is null or in the future, or keep multiple active subs and pick the highest-ranked plan in entitlement()."
+}

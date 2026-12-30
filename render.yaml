@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: portify-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DB_NAME
+        value: portify
+      - key: WEBHOOK_CRON_SECRET
+        generateValue: true
+      - { key: MONGO_URL, sync: false }
+      - { key: CLERK_PUBLISHABLE_KEY, sync: false }
+      - { key: CLERK_SECRET_KEY, sync: false }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: CORS_ORIGINS, sync: false }
+      - { key: EMERGENT_LLM_KEY, sync: false }
+      - { key: EMERGENT_STORAGE_KEY, sync: false }
+      - { key: EMERGENT_EMAIL_KEY, sync: false }
+
+  - type: web
+    name: portify-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: yarn install && yarn build
+    staticPublishPath: build
+    envVars:
+      - key: CI
+        value: "false"
+      - { key: REACT_APP_BACKEND_URL, sync: false }
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

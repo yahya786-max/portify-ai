@@ -1,0 +1,162 @@
+{
+  "project_name": "Portify AI",
+  "tagline": "Your identity. Your portfolio. Powered by AI.",
+  "target_market": "India (students, freelancers, developers, designers, job seekers)",
+  "app_type": "saas_app",
+  "design_identity": {
+    "philosophy": "Precision minimalism meets high-credibility Indian SaaS. Clean white-to-slate architecture, electric indigo kinetic accents, razor-sharp card boundaries, no visual clutter.",
+    "theme": "predominantly light with deep obsidian high-contrast accents & dark mode preview support",
+    "forbidden": {
+      "ai_color": "#7351B7",
+      "font_headings": "Inter, Roboto, Space Grotesk",
+      "patterns": "Centered-everything, heavy dark flat overlays, raw AI emojis"
+    }
+  },
+  "typography": {
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+    "heading_font": "'Plus Jakarta Sans', sans-serif",
+    "body_font": "'Outfit', sans-serif",
+    "mono_font": "'JetBrains Mono', monospace",
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight",
+      "h4": "text-lg sm:text-xl font-semibold",
+      "body": "text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal",
+      "caption": "text-xs font-medium uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400"
+    }
+  },
+  "colors": {
+    "primary": {
+      "name": "Electric Indigo",
+      "hex": "#4F46E5",
+      "hsl": "243 75% 59%",
+      "hover": "hover:bg-indigo-700 hover:text-white"
+    },
+    "accent": {
+      "name": "Violet Blue Energy",
+      "hex": "#6366F1",
+      "hsl": "239 84% 67%"
+    },
+    "background": {
+      "light": "0 0% 100%",
+      "subtle_grey": "220 20% 98%",
+      "dark": "222 47% 11%"
+    },
+    "foreground": {
+      "charcoal_text": "222 47% 11%",
+      "muted_slate": "215 16% 47%"
+    },
+    "border_tokens": {
+      "light": "214 32% 91%",
+      "hover": "243 75% 59%"
+    },
+    "shadcn_css_vars": {
+      "--background": "0 0% 100%",
+      "--foreground": "222 47% 11%",
+      "--card": "0 0% 100%",
+      "--card-foreground": "222 47% 11%",
+      "--popover": "0 0% 100%",
+      "--popover-foreground": "222 47% 11%",
+      "--primary": "243 75% 59%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "220 20% 97%",
+      "--secondary-foreground": "222 47% 11%",
+      "--muted": "220 14% 96%",
+      "--muted-foreground": "215 16% 47%",
+      "--accent": "240 100% 98%",
+      "--accent-foreground": "243 75% 59%",
+      "--destructive": "0 84.2% 60.2%",
+      "--destructive-foreground": "0 0% 98%",
+      "--border": "214 32% 91%",
+      "--input": "214 32% 91%",
+      "--ring": "243 75% 59%",
+      "--radius": "0.625rem"
+    }
+  },
+  "spacing_and_layout": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "section_py": "py-16 md:py-24",
+    "card_padding": "p-6 sm:p-8",
+    "bento_gap": "gap-6 md:gap-8",
+    "navbar_rules": "Fixed z-50 top-0 left-0 right-0 backdrop-blur-xl bg-white/85 border-b border-slate-200/80 dark:bg-slate-950/85 dark:border-slate-800"
+  },
+  "ui_patterns": {
+    "button_primary": "inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 hover:shadow-indigo-500/20 active:scale-[0.98] transition duration-150 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2",
+    "button_secondary": "inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 shadow-xs hover:bg-slate-50 hover:text-indigo-600 active:scale-[0.98] transition duration-150",
+    "dashboard_card": "rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_2px_12px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(79,70,229,0.08)] hover:border-indigo-200 transition-all duration-200",
+    "badge_indian_tag": "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/60"
+  },
+  "page_layout_blueprints": {
+    "landing_home": {
+      "hero": "Asymmetric split layout: left side high-impact narrative with 'Build Your Professional Portfolio with AI', live badge 'Made for Indian Talent', dual CTAs ('Create Your Portfolio' / 'Explore Templates'), social proof ticker. Right side: dynamic 3D layered portfolio card preview with floating skill chips.",
+      "sections": "How It Works (3-step timeline with wizard preview), Features Grid (asymmetric bento), 8 Templates Showcase with tab filters, Pricing Plans with Indian UPI badge, Testimonials with Indian engineer/designer avatars, Accordion FAQ, High-contrast Footer with large tagline."
+    },
+    "user_dashboard": {
+      "structure": "Collapsible desktop sidebar + top status bar with credits & user profile. Main view with 4 key metrics (Active Portfolios, Total Views, Share Clicks, Profile Score), quick action bar, grid of active user portfolios with preview thumbnails & live link toggles.",
+      "sidebar_items": ["Overview", "My Portfolios", "Create Portfolio", "Templates", "Subscription", "Payment History", "Settings", "Help"]
+    },
+    "ai_portfolio_wizard": {
+      "flow": "Multi-step modal/page wizard: 1. Target Role (Student, Developer, Designer, Freelancer), 2. Experience & Bio prompt with AI auto-write button, 3. Projects & Proof of Work, 4. Template & Theme selection, 5. Instant AI generation preview."
+    },
+    "split_editor_live_preview": {
+      "structure": "Two-pane workspace: Left pane tabbed editor (Basic Info, Work Experience, Projects, Skills, Custom Theme, Socials), Right pane device-switchable live preview (Desktop, Tablet, Mobile) with real-time updates and 'Publish' CTA."
+    },
+    "upi_checkout_and_admin": {
+      "checkout": "Dynamic Indian UPI QR modal with amount pre-calculated (Free ₹0 / Pro ₹499 one-time / Premium ₹149/mo), UPI ID copy button, UTR/Transaction ID input field, instant screenshot upload mockup.",
+      "admin_table": "Payment verification queue with filters (Pending, Verified, Rejected), transaction UTR comparison, user profile link, one-click manual approval."
+    }
+  },
+  "portfolio_templates_and_themes": {
+    "templates": [
+      {"id": "student-minimal", "name": "Student Minimal", "target": "Fresh graduates & interns"},
+      {"id": "developer-modern", "name": "Developer Modern", "target": "Full-stack & open-source coders"},
+      {"id": "creative-designer", "name": "Creative Designer", "target": "UI/UX & visual storytellers"},
+      {"id": "professional-corporate", "name": "Professional Corporate", "target": "Consultants, managers & finance"},
+      {"id": "freelancer", "name": "Freelancer", "target": "Upwork/Fiverr solopreneurs"},
+      {"id": "dark-modern", "name": "Dark Modern", "target": "Cyberpunk & Web3 creators"},
+      {"id": "elegant-personal", "name": "Elegant Personal", "target": "Writers, researchers & speakers"},
+      {"id": "academic", "name": "Academic", "target": "Scholars, professors & PhDs"}
+    ],
+    "themes": ["light", "dark", "minimal", "professional", "creative"]
+  },
+  "image_urls": {
+    "user_avatars": [
+      {
+        "url": "https://images.unsplash.com/photo-1649433658557-54cf58577c68?auto=format&fit=crop&q=80&w=400",
+        "category": "testimonial_avatar",
+        "label": "Aarav Sharma - Frontend Engineer at Bengaluru SaaS"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1778692258270-bc0e80e975c0?auto=format&fit=crop&q=80&w=400",
+        "category": "testimonial_avatar",
+        "label": "Rohan Deshmukh - Product Designer at Pune Fintech"
+      },
+      {
+        "url": "https://images.pexels.com/photos/7580837/pexels-photo-7580837.jpeg?auto=compress&cs=tinysrgb&w=400",
+        "category": "testimonial_avatar",
+        "label": "Priya Nair - Freelance Brand Strategist, Delhi"
+      }
+    ],
+    "portfolio_mockups": [
+      {
+        "url": "https://images.unsplash.com/photo-1604074131228-9d48b811bd80?auto=format&fit=crop&q=80&w=800",
+        "category": "hero_device_mockup",
+        "label": "Live Portfolio Desktop Mockup"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1627542557169-5ed71c66ed85?auto=format&fit=crop&q=80&w=600",
+        "category": "mobile_portfolio_preview",
+        "label": "Mobile Portfolio Showcase"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Always use 'data-testid' on all interactive buttons, inputs, links, tabs, and cards (e.g., data-testid='create-portfolio-btn').",
+    "Keep navbar with glassmorphism backdrop-blur-xl bg-white/85 — never completely transparent.",
+    "Implement currency as Indian Rupees (₹) across Free ₹0, Pro ₹499 one-time, and Premium ₹149/month.",
+    "Ensure all Lucide icons are used cleanly with size-4 or size-5 and proper text alignment.",
+    "Support toast notifications with Sonner for actions like 'Portfolio Published', 'Link Copied', and 'UPI Payment Submitted'.",
+    "Keep files in standard React .js/.jsx conventions without adding invalid TypeScript syntax."
+  ]
+}

@@ -1,0 +1,22 @@
+name: Renewal reminders
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 09:00 India time
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  remind:
+    # Does nothing until the BACKEND_URL variable is set
+    if: vars.BACKEND_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the backend
+        env:
+          URL: ${{ vars.BACKEND_URL }}
+          SECRET: ${{ secrets.WEBHOOK_CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 120 --retry 3 --retry-all-errors \
+            -X POST -H "Authorization: Bearer $SECRET" "$URL/api/cron/renewal-reminders"

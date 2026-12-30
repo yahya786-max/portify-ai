@@ -1,0 +1,1 @@
+See auth skill testing guide: Clerk test users admin+clerk_test@example.com / member+clerk_test@example.com, password Test-pass-12345!, code 424242. Create sessions/tokens via Clerk Backend API with CLERK_SECRET_KEY from backend process env (see /app/backend/tests/manual_e2e.py). Use sign_in_tokens ticket strategy for UI login.

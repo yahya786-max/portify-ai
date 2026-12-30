@@ -1,0 +1,54 @@
+{
+  "summary": "Tested the iteration-2 features end to end on the backend (new pytest file test_iter2_features.py, 10 of 10 pass) and in the UI (Playwright on desktop 1920 and mobile 390). Covered: real QR served byte-identical, checkout UI, admin settings, admin payment review with approve/reject/refund and emails, the renewal-reminder cron, the view counter, the resume PDF page, and a regression of the editor autosave, publish and public page. The old regression suite passed 33 of 35. The 2 failures depend on a seeded 'rahultest' portfolio that has since been deleted, so they are not app bugs. The admin QR was never uploaded or replaced: sha256 is a68557a5... before and after, and payment_settings are restored exactly. One possible editor race was seen once (see frontend issues).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "notify/_email_user (approve/reject/refund/reminder emails)", "issue": "Failed sends are never retried. After about 10 sends in 10 minutes the email API returned 429 and the notification stayed emailed:false for good; the backend log shows 'Notification email failed ... Too many emails'. Approval, rejection and refund still succeeded, so the failure is handled as required. But a renewal reminder that hits 429 is lost, because reminder_sent=true is set before the send. Consider a retry or backlog: re-send notifications with emailed:false from the daily cron."},
+      {"endpoint": "send_renewal_reminders", "issue": "Copy reads 'so to keep your premium features open Subscription in your dashboard and pay again' and is hard to follow. Suggested: '...to keep your premium features, open Subscription in your dashboard and pay again.'"},
+      {"endpoint": "notify()", "issue": "asyncio.create_task(...) result is not kept. Python can garbage-collect tasks that nothing references, so keep them in a set."},
+      {"endpoint": "POST /api/public/portfolios/{username}/view", "issue": "The visitor hash uses the first X-Forwarded-For value, which the client can spoof to inflate views. Owner self-visits are also counted. Low priority."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Editor (dashboard/Editor.jsx)", "issue": "Possible lost-edit race, seen once and not reproduced. The first edit was made within about 0.5 s of the editor loading, on the first page load after sign-in. The UI showed 'All changes saved' and the PUT returned 200, but the PUT sent the OLD title and the edit was lost on reload. On a retry with a 1.5 s wait after load, autosave worked. Likely cause: the GET /portfolios/{id} effect depends on `api` from useApi, which is memoized on Clerk's getToken. If getToken changes identity after load, the doc is fetched again, setDoc overwrites the local edit, and the pending autosave then saves the stale server doc. Fix: fetch only when `id` changes, or skip setDoc when dirty.current is true.", "selector": "[data-testid='field-title']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Overview portfolio card", "issues": ["'1 views this week' should say '1 view' when the count is 1"]},
+      {"screen": "Checkout", "issues": ["pay-date uses the browser's native date picker (input type=date), not the shadcn Calendar. It works, but it does not match the rest of the UI."]}
+    ]
+  },
+  "passed_checks": [
+    "GET /api/checkout/qr (member): image/jpeg, sha256 == a68557a538bf44b9d2b0748f9cd94b1ac5ad39a768ba7a3b05b3159b9d54ea0c; no auth: 401",
+    "Admin settings: qr_file.original_filename 'scanner of fam.jpeg'; member gets 403 on GET /admin/settings, PUT /admin/settings/payment and POST /admin/settings/qr",
+    "Manual payment toggle off: checkout settings show disabled and POST /payments returns 400; after restore it is enabled again with the original instructions (API and UI, both restored)",
+    "Approve, refund and reject (API) each create a notification with emailed:true; the backend log shows 202 from the email API. Reject without a note returns 400",
+    "Cron: no token or wrong token returns 401. Valid call returns {accepted:true}; within a few seconds the notification 'Your Premium plan ends on 01 Jan 2027' is created, reminder_sent is true and emailed is true. A new X-Webhook-Id does not duplicate it; the same X-Webhook-Id returns {accepted:true, duplicate:true}",
+    "View counter: 404 before publish, 2 POSTs from the same client count once, views_7d=1, nonexistent username returns 404, 404 after unpublish, and another member gets 404 on GET /portfolios/{id}",
+    "Checkout UI premium/pro: 'Premium' ₹149 and 'Pro' ₹499 shown; checkout-steps rendered; QR is 795x801 natural size, shown at 320x322 with object-fit:contain (not distorted); the Enlarge dialog shows a 590x594 image and closes with Esc; instructions rendered; submitting UTR + date + screenshot shows the exact success message and status 'Pending'. Mobile 390: QR 274x276 with no horizontal overflow",
+    "Admin UI: admin-qr-preview is the real 795x801 QR with object-contain; admin-qr-meta shows 'scanner of fam.jpeg · 49 KB · image/jpeg'; Approve is disabled until review-confirm-checkbox is checked; Reject is disabled until a note is entered; refund works and the payment moves to the Refunded filter. (These UI-triggered emails hit 429; see minor issues.)",
+    "Resume /resume/:id: resume-sheet shows the name, title, skills and projects; window.print is called automatically once; resume-print-btn is visible; an unknown or other user's id shows resume-error 'Portfolio not found'",
+    "Overview: stat-views=1 and portfolio-views-<id> '1 views this week'",
+    "Regression: editor autosave persists after reload (second attempt), the public /p/<username> page renders, and the wizard shows the portfolio limit on the free plan"
+  ],
+  "test_report_links": ["/app/backend/tests/test_iter2_features.py", "/app/backend/tests/test_portify_api.py", "/app/test_reports/pytest/iter2_features.xml", "/app/test_reports/pytest/regression_iter2.xml"],
+  "action_items": [
+    "Fix the editor refetch race: don't refetch the doc or overwrite local state when `api`/getToken identity changes while there are unsaved edits",
+    "Optional: retry failed notification emails (emailed:false), especially renewal reminders, which are marked sent before the email goes out",
+    "Fix the renewal reminder wording and the '1 views' plural",
+    "Update test_portify_api.py test_username_check/test_publish_flow: they rely on a seeded 'rahultest' portfolio that no longer exists, so create a second user's portfolio inside the test"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1228 lines and should be split into routers (payments/admin/portfolios/cron)",
+    "Reminders: claiming the subscription (reminder_sent=true) before sending means a failed email is lost; the in-app notification is still created",
+    "Keep references to fire-and-forget asyncio tasks"
+  ],
+  "updated_files": ["/app/backend/tests/test_iter2_features.py"],
+  "success_rate": {"backend": "100% of new feature tests (10/10); regression 33/35 (2 failures are stale test data)", "frontend": "95% (all requested flows pass; 1 intermittent editor race)"},
+  "seed_data_creation": "None kept. All TEST data for testfree+clerk_test was removed: payments, subscriptions, notifications, portfolios, portfolio_views, ai_usage and support. Proof screenshot files were soft-deleted. TEST_run_* cron_runs were deleted. The cron_run 't1' is not mine and was left in place. Audit logs from admin actions remain.",
+  "test_credentials": "From /app/memory/test_credentials.md: admin+clerk_test, member+clerk_test, testfree+clerk_test (Test-pass-12345!). UI sign-in uses a ticket from make_ticket.py <name>.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Never call POST /admin/settings/qr: the real QR file id is 5cfafadc-..., sha a68557a5.... Run the suites serially: pytest -n 0 test_iter2_features.py test_portify_api.py. The email API is limited to about 10 sends per 10 minutes, so running both suites back to back triggers 429 and emailed:false (expected). test_iter2_features asserts emailed:true, so run it first or wait 10 minutes. Clean up with cleanup_testfree.py plus portfolio_views for your portfolio ids."
+}
