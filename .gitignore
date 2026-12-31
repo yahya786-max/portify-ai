@@ -87,3 +87,16 @@ android-sdk/
 # overlay black-box crash/user-report dumps — session data, never history
 **/.emergent/recordings/
 frontend/node_modules/.cache/default-development/8.pack
+# Sensitive testing and audit data
+auth_testing.md
+test_reports/
+memory/
+tests/conftest.py
+manual_e2e.py 
+# Exclude internal and test data
+.emergent/
+.screenshots/
+backend/tests/
+backend/offline_tests/
+tests/
+test_result.md

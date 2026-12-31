@@ -14,8 +14,8 @@ services:
       - key: WEBHOOK_CRON_SECRET
         generateValue: true
       - { key: MONGO_URL, sync: false }
-      - { key: CLERK_PUBLISHABLE_KEY, sync: false }
-      - { key: CLERK_SECRET_KEY, sync: false }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: APP_ENV, value: live }
       - { key: ADMIN_EMAIL, sync: false }
       - { key: CORS_ORIGINS, sync: false }
       - { key: EMERGENT_LLM_KEY, sync: false }

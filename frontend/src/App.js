@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
-import ClerkAuthProvider from "./components/auth/ClerkAuthProvider";
+import SupabaseAuthProvider from "./components/auth/SupabaseAuthProvider";
+import { SignInPage, SignUpPage, ForgotPasswordPage, UpdatePasswordPage } from "./pages/AuthPages";
 import PublicLayout from "./components/site/PublicLayout";
 import Home from "./pages/Home";
-import { HowItWorksPage, TemplatesPage, PricingPage, AboutPage, ContactPage, LegalPage, SignInPage, SignUpPage, NotFound } from "./pages/PublicPages";
+import { HowItWorksPage, TemplatesPage, PricingPage, AboutPage, ContactPage, LegalPage, NotFound } from "./pages/PublicPages";
 import PublicPortfolio from "./pages/PublicPortfolio";
 import DashboardLayout from "./dashboard/DashboardLayout";
 import { Overview, MyPortfolios, DashTemplates } from "./dashboard/Overview";
@@ -20,15 +21,16 @@ import { publicApi } from "./lib/api";
 // Detects <username>.<platform-domain> so wildcard subdomains render the published portfolio.
 function useSubdomain() {
   const host = window.location.hostname;
-  const [state, setState] = useState(host.split(".").length >= 3 ? undefined : null);
+  const isStaticHost = host.endsWith("github.io") || host === "localhost" || host === "127.0.0.1";
+  const [state, setState] = useState(!isStaticHost && host.split(".").length >= 3 ? undefined : null);
   useEffect(() => {
-    if (state !== undefined) return;
+    if (state !== undefined || isStaticHost) return;
     publicApi.get("/config/public").then(({ data }) => {
       const d = data.domain;
       const sub = d && host.endsWith(`.${d}`) ? host.slice(0, -(d.length + 1)) : "";
       setState(sub && sub !== "www" && !sub.includes(".") ? sub : null);
     }).catch(() => setState(null));
-  }, [host, state]);
+  }, [host, state, isStaticHost]);
   return state;
 }
 
@@ -37,8 +39,8 @@ function App() {
   if (sub === undefined) return null;
   if (sub) return <><PublicPortfolio username={sub} /><Toaster /></>;
   return (
-    <BrowserRouter>
-      <ClerkAuthProvider>
+    <BrowserRouter basename={process.env.PUBLIC_URL || "/"}>
+      <SupabaseAuthProvider>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
@@ -52,8 +54,10 @@ function App() {
             <Route path="/refund-policy" element={<LegalPage kind="refund" />} />
             <Route path="*" element={<NotFound />} />
           </Route>
-          <Route path="/sign-in/*" element={<SignInPage />} />
-          <Route path="/sign-up/*" element={<SignUpPage />} />
+          <Route path="/sign-in" element={<SignInPage />} />
+          <Route path="/sign-up" element={<SignUpPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/update-password" element={<UpdatePasswordPage />} />
           <Route path="/p/:username" element={<PublicPortfolio />} />
           <Route path="/resume/:id" element={<ResumePage />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
@@ -82,7 +86,7 @@ function App() {
           </Route>
         </Routes>
         <Toaster richColors position="top-right" />
-      </ClerkAuthProvider>
+      </SupabaseAuthProvider>
     </BrowserRouter>
   );
 }

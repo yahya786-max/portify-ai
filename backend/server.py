@@ -25,11 +25,11 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 try:
-    from backend.clerk_auth import clerk_router, require_user
+    from backend.supabase_auth import require_user
     from backend.storage import APP_NAME, get_object, put_object
     from backend.emailer import send_email, notice_html
 except ModuleNotFoundError:
-    from clerk_auth import clerk_router, require_user
+    from supabase_auth import require_user
     from storage import APP_NAME, get_object, put_object
     from emailer import send_email, notice_html
 
@@ -98,7 +98,7 @@ ROLES = ["admin", "member"]
 DEFAULT_ROLE = "member"
 RETIRED_ROLES: dict = {}
 RANK = {r: len(ROLES) - i for i, r in enumerate(ROLES)}
-ENV = "live" if os.environ.get("CLERK_PUBLISHABLE_KEY", "").startswith("pk_live_") else "preview"
+ENV = os.environ.get("APP_ENV", "live").strip().lower() or "live"
 IN_ENV = {"env": {"$in": [ENV, None]}}
 
 
@@ -107,41 +107,40 @@ def effective_role(role) -> str:
     return role if role in ROLES else DEFAULT_ROLE
 
 
-def _clerk_profile(user_id: str) -> dict:
+def _supabase_profile(user: dict) -> dict:
     admins = {e.strip().lower() for e in os.environ.get("ADMIN_EMAIL", "").split(",") if e.strip()}
-    r = requests.get(f"https://api.clerk.com/v1/users/{user_id}", timeout=10,
-                     headers={"Authorization": f"Bearer {os.environ['CLERK_SECRET_KEY']}", "User-Agent": "emergent-app"})
-    r.raise_for_status()
-    data = r.json()
-    emails = data.get("email_addresses") or []
-    primary = next((e["email_address"] for e in emails if e.get("id") == data.get("primary_email_address_id")),
-                   emails[0]["email_address"] if emails else "")
-    is_admin = any(e["email_address"].lower() in admins and (e.get("verification") or {}).get("status") == "verified" for e in emails)
-    name = " ".join(x for x in [data.get("first_name"), data.get("last_name")] if x)
-    return {"email": primary.lower(), "full_name": name, "is_admin": is_admin}
+    email = (user.get("email") or "").strip().lower()
+    return {
+        "email": email,
+        "full_name": (user.get("full_name") or "").strip(),
+        "is_admin": bool(email and email in admins),
+    }
 
 
 async def current_member(user: dict = Depends(require_user)) -> dict:
     uid = user["user_id"]
-    member = await db.users.find_one({"user_id": uid}, {"_id": 0})
+    member = await db.users.find_one({"$or": [{"user_id": uid}, {"auth_user_id": uid}]}, {"_id": 0})
+    prof = _supabase_profile(user)
+    if member is None and prof["email"]:
+        # Preserve an existing Portify account and its MongoDB records when its
+        # owner signs in with the new Supabase identity using the same email.
+        member = await db.users.find_one({"email": prof["email"]}, {"_id": 0})
+        if member:
+            await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"auth_user_id": uid}})
     if member is None or not member.get("role"):
-        try:
-            prof = await run_in_threadpool(_clerk_profile, uid)
-        except requests.RequestException as exc:
-            logger.error("Clerk profile lookup failed: %s", exc)
-            raise HTTPException(503, "Sign-in service is temporarily unavailable. Please try again.")
         role = "admin" if prof["is_admin"] else DEFAULT_ROLE
-        await db.users.update_one({"user_id": uid, "role": {"$in": [None, ""]}}, {"$set": {"role": role}})
+        canonical_uid = (member or {}).get("user_id") or uid
+        await db.users.update_one({"user_id": canonical_uid, "role": {"$in": [None, ""]}}, {"$set": {"role": role}})
         try:
             member = await db.users.find_one_and_update(
-                {"user_id": uid},
-                {"$setOnInsert": {"user_id": uid, "role": role, "email": prof["email"], "full_name": prof["full_name"],
-                                  "suspended": False, "avatar_file_id": "", "created_at": iso()}},
+                {"user_id": canonical_uid},
+                {"$setOnInsert": {"user_id": canonical_uid, "role": role, "email": prof["email"], "full_name": prof["full_name"],
+                                  "suspended": False, "avatar_file_id": "", "auth_user_id": uid, "created_at": iso()}},
                 upsert=True, projection={"_id": 0}, return_document=ReturnDocument.AFTER)
         except DuplicateKeyError:
-            member = await db.users.find_one({"user_id": uid}, {"_id": 0})
+            member = await db.users.find_one({"user_id": canonical_uid}, {"_id": 0})
     if member.get("env") != ENV:
-        await db.users.update_one({"user_id": uid}, {"$set": {"env": ENV}})
+        await db.users.update_one({"user_id": member["user_id"]}, {"$set": {"env": ENV, "auth_user_id": uid}})
     if member.get("suspended"):
         raise HTTPException(403, "Your account is suspended. Contact support.")
     return {**member, "env": ENV, "role": effective_role(member["role"])}
@@ -1228,7 +1227,6 @@ async def cron_renewal_reminders(request: Request):
 
 
 app.include_router(api)
-app.include_router(clerk_router)
 
 CORS_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get('CORS_ORIGINS', '*').split(',') if o.strip()]
 

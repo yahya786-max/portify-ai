@@ -1,8 +1,7 @@
 import axios from "axios";
 import { useMemo } from "react";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "../components/auth/SupabaseAuthProvider";
 
-// Empty means "same origin" (never the literal string "undefined").
 export const BACKEND = (process.env.REACT_APP_BACKEND_URL || "").replace(/\/+$/, "");
 export const API = `${BACKEND}/api`;
 export const publicApi = axios.create({ baseURL: API });

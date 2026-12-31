@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet, Navigate } from "react-router-dom";
-import { Show, UserButton } from "@clerk/react";
+import { useAuth } from "../components/auth/SupabaseAuthProvider";
 import { LayoutDashboard, FolderOpen, PlusCircle, LayoutTemplate, CreditCard, Receipt, Settings, LifeBuoy, Menu, ShieldCheck, Bell } from "lucide-react";
 import { Sheet, SheetContent } from "../components/ui/sheet";
 import { Logo } from "../components/Logo";
@@ -28,6 +28,7 @@ export function SideNav({ items, onNavigate, extra }) {
 
 export function Shell({ items, extra, title, children }) {
   const [open, setOpen] = useState(false);
+  const { user, signOut } = useAuth();
   return (
     <div className="min-h-screen bg-slate-50">
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col border-r border-slate-200 bg-white">
@@ -43,7 +44,7 @@ export function Shell({ items, extra, title, children }) {
             <button className="lg:hidden p-2 -ml-2" onClick={() => setOpen(true)} data-testid="dash-menu-toggle" aria-label="Open menu"><Menu className="size-5" /></button>
             <span className="font-semibold text-slate-800">{title}</span>
           </div>
-          <div className="flex items-center gap-3">{children}<UserButton /></div>
+          <div className="flex items-center gap-3">{children}<span className="hidden sm:inline text-xs text-slate-500">{user?.email}</span><button onClick={signOut} className="text-xs font-semibold text-slate-600 hover:text-indigo-600">Sign out</button></div>
         </header>
         <main className="p-4 sm:p-8 max-w-[1600px] mx-auto"><Outlet /></main>
       </div>
@@ -76,7 +77,9 @@ function Gate({ children }) {
 }
 
 export function SignedInOnly({ children }) {
-  return (<><Show when="signed-in">{children}</Show><Show when="signed-out"><Navigate to="/sign-in" replace /></Show></>);
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-slate-500">Checking your session…</div>;
+  return user ? children : <Navigate to="/sign-in" replace />;
 }
 
 export default function DashboardLayout() {

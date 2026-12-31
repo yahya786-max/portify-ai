@@ -1,5 +1,4 @@
 import { useParams } from "react-router-dom";
-import { SignIn, SignUp } from "@clerk/react";
 import { useSeo } from "../lib/seo";
 import { HowSteps, PricingCards, TemplateGallery, FAQList, PageHero } from "../components/site/Shared";
 import { SupportForm } from "../components/site/SupportForm";
@@ -69,31 +68,6 @@ export function LegalPage({ kind }) {
   );
 }
 
-function AuthShell({ children }) {
-  return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="hidden lg:flex flex-col justify-between bg-slate-950 text-white p-12 grid-bg">
-        <Logo light />
-        <div><h2 className="text-4xl font-extrabold tracking-tight leading-tight">Your identity.<br />Your portfolio.<br /><span className="text-indigo-400">Powered by AI.</span></h2></div>
-        <p className="text-sm text-slate-400">Forgot your password? Use “Forgot password” on the sign-in form to reset it by email.</p>
-      </div>
-      <div className="flex flex-col items-center justify-center p-4 py-10 bg-slate-50">
-        <div className="lg:hidden mb-8"><Logo /></div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export function SignInPage() {
-  useSeo("Log in — Portify AI");
-  return <AuthShell><SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" withSignUp /></AuthShell>;
-}
-
-export function SignUpPage() {
-  useSeo("Sign up — Portify AI");
-  return <AuthShell><SignUp routing="path" path="/sign-up" signInUrl="/sign-in" /></AuthShell>;
-}
 
 export function NotFound() {
   const p = useParams();

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Show, UserButton } from "@clerk/react";
+import { useAuth } from "../auth/SupabaseAuthProvider";
 import { Menu, X } from "lucide-react";
 import { Logo } from "../Logo";
 
@@ -8,6 +8,7 @@ const LINKS = [["/how-it-works", "How it works"], ["/templates", "Templates"], [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const { user, signOut } = useAuth();
   return (
     <header className="fixed z-50 top-0 inset-x-0 backdrop-blur-xl bg-white/85 border-b border-slate-200/80">
       <div className="container-x h-16 flex items-center justify-between">
@@ -21,14 +22,7 @@ export function Navbar() {
           ))}
         </nav>
         <div className="hidden md:flex items-center gap-3">
-          <Show when="signed-out">
-            <Link to="/sign-in" data-testid="nav-login" className="text-sm font-semibold text-slate-700 hover:text-indigo-600">Log in</Link>
-            <Link to="/sign-up" data-testid="nav-signup" className="btn-primary">Get started</Link>
-          </Show>
-          <Show when="signed-in">
-            <Link to="/dashboard" data-testid="nav-dashboard" className="btn-primary">Dashboard</Link>
-            <UserButton />
-          </Show>
+          {!user ? <><Link to="/sign-in" data-testid="nav-login" className="text-sm font-semibold text-slate-700 hover:text-indigo-600">Log in</Link><Link to="/sign-up" data-testid="nav-signup" className="btn-primary">Get started</Link></> : <><Link to="/dashboard" data-testid="nav-dashboard" className="btn-primary">Dashboard</Link><button onClick={signOut} className="text-sm text-slate-600 hover:text-indigo-600">Sign out</button></>}
         </div>
         <button className="md:hidden p-2" onClick={() => setOpen(!open)} data-testid="nav-mobile-toggle" aria-label="Menu">
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -40,13 +34,7 @@ export function Navbar() {
             <Link key={to} to={to} onClick={() => setOpen(false)} className="block py-2 text-slate-700 font-medium">{label}</Link>
           ))}
           <div className="pt-3 flex gap-3">
-            <Show when="signed-out">
-              <Link to="/sign-in" onClick={() => setOpen(false)} className="btn-secondary flex-1">Log in</Link>
-              <Link to="/sign-up" onClick={() => setOpen(false)} className="btn-primary flex-1">Get started</Link>
-            </Show>
-            <Show when="signed-in">
-              <Link to="/dashboard" onClick={() => setOpen(false)} className="btn-primary flex-1">Dashboard</Link>
-            </Show>
+            {!user ? <><Link to="/sign-in" onClick={() => setOpen(false)} className="btn-secondary flex-1">Log in</Link><Link to="/sign-up" onClick={() => setOpen(false)} className="btn-primary flex-1">Get started</Link></> : <><Link to="/dashboard" onClick={() => setOpen(false)} className="btn-primary flex-1">Dashboard</Link><button onClick={() => { signOut(); setOpen(false); }} className="btn-secondary flex-1">Sign out</button></>}
           </div>
         </div>
       )}

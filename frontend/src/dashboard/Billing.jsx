@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Copy, Upload, CheckCircle2, AlertTriangle, ShieldCheck, Clock, Loader2, Maximize2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../components/ui/dialog";
-import { UserProfile } from "@clerk/react";
+import { supabase } from "../lib/supabaseClient";
 import { Input } from "../components/ui/input";
 import { useApi, errMsg, inr, fmtDate, blobUrl } from "../lib/api";
 import { useMe } from "../lib/me";
@@ -195,7 +195,7 @@ export function SettingsPage() {
         <F label="Email"><Input value={me.user.email} disabled /></F>
         <button onClick={save} className="btn-primary" data-testid="settings-save">Save profile</button>
       </div>
-      <div><h2 className="font-semibold text-lg mb-3">Account & security (password, email, sessions)</h2><div className="overflow-x-auto"><UserProfile routing="hash" /></div></div>
+      <div className="card-dash max-w-2xl space-y-3"><h2 className="font-semibold text-lg">Account security</h2><p className="text-sm text-slate-600">To change your password, request a secure reset link sent to your account email.</p><button onClick={async () => { const { error } = await supabase.auth.resetPasswordForEmail(me.user.email, { redirectTo: `${window.location.origin}${process.env.PUBLIC_URL || ""}/update-password` }); if (error) toast.error(error.message); else toast.success("Password reset link sent. Check your email."); }} className="btn-secondary">Send password reset email</button></div>
     </div>
   );
 }

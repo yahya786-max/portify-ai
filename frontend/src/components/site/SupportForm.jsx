@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Send } from "lucide-react";
-import { useAuth } from "@clerk/react";
+import { useAuth } from "../auth/SupabaseAuthProvider";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { publicApi, errMsg } from "../../lib/api";
